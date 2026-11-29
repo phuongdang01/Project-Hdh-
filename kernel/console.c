@@ -22,6 +22,8 @@
 #include "defs.h"
 #include "proc.h"
 
+extern struct proc proc[NPROC];
+
 #define BACKSPACE 0x100       // erase the last output character
 #define C(x)      ((x) - '@') // Control-x
 
@@ -147,6 +149,33 @@ void
 consoleintr(int c)
 {
   acquire(&cons.lock);
+
+  if (c == 'q' || c == 'Q') {
+    struct proc *p;
+    int stopped_top = 0;
+
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state != UNUSED && p->state != ZOMBIE &&
+          strncmp(p->name, "top", sizeof(p->name)) == 0) {
+        p->killed = 1;
+        if (p->state == SLEEPING)
+          p->state = RUNNABLE;
+        stopped_top = 1;
+      }
+      release(&p->lock);
+    }
+
+    if (stopped_top) {
+      const char *restore = "\033[0m\033[?25h";
+      while (*restore)
+        consputc(*restore++);
+      consputc(c);
+      consputc('\n');
+      release(&cons.lock);
+      return;
+    }
+  }
 
   switch (c) {
   case C('P'): // Print process list.

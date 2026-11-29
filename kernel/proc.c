@@ -68,6 +68,23 @@ cpuid()
   return id;
 }
 
+int
+proc_active_cpu_count(void)
+{
+  int count = 0;
+
+  for (int i = 0; i < NCPU; i++)
+    if (__atomic_load_n(&cpus[i].online, __ATOMIC_ACQUIRE))
+      count++;
+  return count;
+}
+
+void
+proc_mark_cpu_online(void)
+{
+  __atomic_store_n(&mycpu()->online, 1, __ATOMIC_RELEASE);
+}
+
 // Return this CPU's cpu struct.
 // Interrupts must be disabled.
 struct cpu *
@@ -123,6 +140,8 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->cputime = 0;
+  p->run_start = 0;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -163,6 +182,8 @@ freeproc(struct proc *p)
   p->pagetable = 0;
   p->sz = 0;
   p->pid = 0;
+  p->cputime = 0;
+  p->run_start = 0;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -450,7 +471,13 @@ scheduler(void)
         // before jumping back to us.
         p->state = RUNNING;
         c->proc = p;
+        p->run_start = r_time();
         swtch(&c->context, &p->context);
+
+        uint64 stopped = r_time();
+        if (stopped >= p->run_start)
+          p->cputime += stopped - p->run_start;
+        p->run_start = 0;
 
         // Don't re-enable interrupts on release.
         mycpu()->intena = 0;
@@ -748,6 +775,7 @@ proc_get_status_str(int pid, char *buf, int max)
   uint64 sz;
   int ppid;
   int killed;
+  uint64 cputime;
   char name[sizeof(p->name)];
   int pos = 0;
 
@@ -762,6 +790,12 @@ proc_get_status_str(int pid, char *buf, int max)
       sz = p->sz;
       ppid = p->parent ? p->parent->pid : 0;
       killed = p->killed;
+      cputime = p->cputime;
+      if (p->state == RUNNING && p->run_start != 0) {
+        uint64 now = r_time();
+        if (now >= p->run_start)
+          cputime += now - p->run_start;
+      }
       safestrcpy(name, p->name, sizeof(name));
       release(&p->lock);
       release(&wait_lock);
@@ -807,6 +841,12 @@ found:
   if (pos < 0)
     return -1;
   pos = proc_status_put_uint(buf, max, pos, killed);
+  if (pos < 0)
+    return -1;
+  pos = proc_status_put_str(buf, max, pos, "\nCpuTime:\t");
+  if (pos < 0)
+    return -1;
+  pos = proc_status_put_uint(buf, max, pos, cputime);
   if (pos < 0)
     return -1;
   pos = proc_status_put_str(buf, max, pos, "\n");

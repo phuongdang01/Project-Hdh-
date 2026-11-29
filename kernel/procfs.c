@@ -269,7 +269,9 @@ procfs_lookup(char *path)
 int
 procfs_read_uptime(int user_dst, uint64 dst, uint off, uint n)
 {
-  char buf[32];
+  char buf[96];
+  char number[24];
+  int len = 0;
 
   // Chiếm khóa tickslock an toàn trước khi đọc ticks
   acquire(&tickslock);
@@ -277,7 +279,17 @@ procfs_read_uptime(int user_dst, uint64 dst, uint off, uint n)
   release(&tickslock);
 
   // Định dạng chuỗi: "<ticks>\n"
-  int len = procfs_itoa(buf, cur_ticks);
+  len += procfs_itoa(buf + len, cur_ticks);
+  buf[len++] = '\n';
+  memmove(buf + len, "CpuTime: ", 9);
+  len += 9;
+  procfs_itoa64(number, r_time());
+  int digits = strlen(number);
+  memmove(buf + len, number, digits);
+  len += digits;
+  memmove(buf + len, "\nCpuCount: ", 11);
+  len += 11;
+  len += procfs_itoa(buf + len, proc_active_cpu_count());
   buf[len++] = '\n';
   buf[len] = '\0';
 

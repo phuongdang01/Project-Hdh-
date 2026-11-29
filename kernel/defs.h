@@ -115,6 +115,8 @@ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 int             procinfo_get(int, struct procinfo*);
 int             procinfo_pids(int*, int);
+int             proc_active_cpu_count(void);
+void            proc_mark_cpu_online(void);
 const char*     procstate_name(enum procstate);
 int             proc_get_status_str(int, char*, int);
 
