@@ -3,7 +3,7 @@
 #include "user/user.h"
 
 #define WORKLOAD_TICKS 300
-#define WORK_CHUNK 100000
+#define WORK_CHUNK     100000
 
 int
 main(void)
@@ -22,6 +22,7 @@ main(void)
       for (int i = 0; i < WORK_CHUNK; i++)
         work++;
     }
+    (void)work;
     exit(0);
   }
 

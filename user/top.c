@@ -123,9 +123,8 @@ process_cpu_tenths(int pid, uint64 current, uint64 elapsed, int cpus)
   for (int i = 0; i < NPROC; i++) {
     if (cpu_samples[i].pid == pid) {
       slot = i;
-      delta = current >= cpu_samples[i].time
-                  ? current - cpu_samples[i].time
-                  : 0;
+      delta =
+        current >= cpu_samples[i].time ? current - cpu_samples[i].time : 0;
       break;
     }
   }
@@ -170,14 +169,13 @@ print_process(const char *pid, uint64 elapsed, int cpus)
   parse_field(buf, "CpuTime:", cputime, sizeof(cputime));
   parse_field(buf, "Name:", name, sizeof(name));
   cpu_tenths =
-      process_cpu_tenths(atoi(pid), parse_uint64(cputime), elapsed, cpus);
+    process_cpu_tenths(atoi(pid), parse_uint64(cputime), elapsed, cpus);
 
   print_col(pid, 8);
   print_col(ppid, 8);
   print_col(state, 12);
   print_col(size, 12);
-  printf("%d.%d%%  ", (int)(cpu_tenths / 10),
-         (int)(cpu_tenths % 10));
+  printf("%d.%d%%  ", (int)(cpu_tenths / 10), (int)(cpu_tenths % 10));
   printf("%s\n", name);
   return cpu_tenths;
 }
@@ -217,8 +215,7 @@ main(int argc, char *argv[])
     printf("XV6 TOP  uptime: ");
     if (read_text("/proc/uptime", uptime, sizeof(uptime)) >= 0) {
       parse_field(uptime, "CpuTime:", cpu_time, sizeof(cpu_time));
-      parse_field(uptime, "CpuCount:", cpu_count_text,
-                  sizeof(cpu_count_text));
+      parse_field(uptime, "CpuCount:", cpu_count_text, sizeof(cpu_count_text));
       cpu_count = atoi(cpu_count_text);
       if (cpu_count < 1)
         cpu_count = 1;
@@ -232,8 +229,8 @@ main(int argc, char *argv[])
       printf("unknown");
     }
 
-    printf("  refresh: %d.%d s  CPUs: %d\n", interval / 10,
-           interval % 10, cpu_count);
+    printf("  refresh: %d.%d s  CPUs: %d\n", interval / 10, interval % 10,
+           cpu_count);
 
     if (read_text("/proc/meminfo", meminfo, sizeof(meminfo)) >= 0) {
       parse_field(meminfo, "MemFree:", memfree, sizeof(memfree));
@@ -280,8 +277,7 @@ main(int argc, char *argv[])
     if (total_cpu_tenths > 1000)
       total_cpu_tenths = 1000;
     printf("CPU total: %d.%d%% (normalized to all CPUs)\n",
-           (int)(total_cpu_tenths / 10),
-           (int)(total_cpu_tenths % 10));
+           (int)(total_cpu_tenths / 10), (int)(total_cpu_tenths % 10));
     printf("\nPress q to exit\033[K");
     round++;
     if (refreshes > 0 && round >= refreshes)
