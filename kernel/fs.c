@@ -281,6 +281,7 @@ iget(uint dev, uint inum)
     ip->nlink = 1;
     ip->size = 0;
   } else {
+    ip->type = 0;
     ip->valid = 0;
   }
   release(&itable.lock);
@@ -369,6 +370,7 @@ iput(struct inode *ip)
   if (ip->type == T_PROC) {
     if (ip->ref == 1) {
       ip->valid = 0;
+      ip->type = 0;
       ip->ref = 0;
     } else {
       ip->ref--;
@@ -591,7 +593,7 @@ writei(struct inode *ip, int user_src, uint64 src, uint off, uint n)
   struct buf *bp;
 
   if (ip->type == T_PROC)
-    return -1;
+    return procfs_write(ip, user_src, src, off, n);
 
   if (off > ip->size || off + n < off)
     return -1;

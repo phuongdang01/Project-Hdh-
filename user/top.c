@@ -16,7 +16,7 @@ static int next_cpu_sample;
 static void
 clear_screen(void)
 {
-  printf("\033[2J\033[H");
+  printf("\033[H\033[2J\033[3J");
 }
 
 static int
@@ -202,6 +202,8 @@ main(int argc, char *argv[])
 
   printf("\033[?25l");
 
+  printf("\033[?1049h\033[?25l");
+
   for (;;) {
     char uptime[128], meminfo[128];
     char memfree[32];
@@ -236,6 +238,17 @@ main(int argc, char *argv[])
     if (read_text("/proc/meminfo", meminfo, sizeof(meminfo)) >= 0) {
       parse_field(meminfo, "MemFree:", memfree, sizeof(memfree));
       trim_line(memfree);
+      {
+        int i = strlen(memfree);
+        while (i > 0 && memfree[i - 1] == ' ')
+          i--;
+        if (i >= 2 && memfree[i - 1] == 'B') {
+          i--;
+          while (i > 0 && memfree[i - 1] == ' ')
+            i--;
+          memfree[i] = '\0';
+        }
+      }
       printf("MemFree: %s bytes\n", memfree);
     } else {
       printf("MemFree: unknown\n");
@@ -277,6 +290,6 @@ main(int argc, char *argv[])
       break;
   }
 
-  printf("\033[?25h\033[0m\n");
+  printf("\033[0m\033[?25h\033[?1049l");
   exit(0);
 }

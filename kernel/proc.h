@@ -91,6 +91,9 @@ struct proc {
   int pid;              // Process ID
   uint64 cputime;
   uint64 run_start;
+  uint64 rtime;         // CPU running time (timer ticks)
+  int nice;             // Scheduling priority (-20 highest .. 19 lowest)
+  int age;              // Aging counter to prevent starvation
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
@@ -113,5 +116,6 @@ struct procinfo {
   enum procstate state;
   uint64 sz; // Process memory size in bytes
   int killed;
+  uint64 rtime;  // CPU running time (timer ticks)
   char name[16]; // Same size as proc.name
 };
