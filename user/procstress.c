@@ -2,32 +2,31 @@
 #include "kernel/stat.h"
 #include "user/user.h"
 
+#define WORKLOAD_TICKS 300
+#define WORK_CHUNK     100000
+
 int
 main(void)
 {
-  int i;
-  volatile uint64 work;
+  int start = uptime();
+  int pid = fork();
 
-  for (i = 0; i < 8; i++) {
-    if (fork() == 0) {
-      if (i % 3 == 0) {
-        pause(200);
-      } else if (i % 3 == 1) {
-        for (work = 0; work < 200000000; work++)
-          ;
-      } else {
-        for (work = 0; work < 6; work++) {
-          pause(20);
-          for (uint64 j = 0; j < 30000000; j++)
-            ;
-        }
-      }
-      exit(0);
+  if (pid < 0) {
+    printf("procstress: fork failed\n");
+    exit(1);
+  }
+  if (pid == 0) {
+    volatile uint64 work = 0;
+
+    while (uptime() - start < WORKLOAD_TICKS) {
+      for (int i = 0; i < WORK_CHUNK; i++)
+        work++;
     }
+    (void)work;
+    exit(0);
   }
 
-  pause(100);
-  while (wait(0) >= 0)
-    ;
+  pause(WORKLOAD_TICKS);
+  wait(0);
   exit(0);
 }

@@ -20,6 +20,7 @@ struct context {
 
 // Per-CPU state.
 struct cpu {
+  int online;
   struct proc *proc;      // The process running on this cpu, or null.
   struct context context; // swtch() here to enter scheduler().
   int noff;               // Depth of push_off() nesting.
@@ -88,9 +89,11 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
-  uint64 rtime;         // CPU running time (timer ticks)
-  int nice;             // Scheduling priority (-20 highest .. 19 lowest)
-  int age;              // Aging counter to prevent starvation
+  uint64 cputime;
+  uint64 run_start;
+  uint64 rtime; // CPU running time (timer ticks)
+  int nice;     // Scheduling priority (-20 highest .. 19 lowest)
+  int age;      // Aging counter to prevent starvation
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
