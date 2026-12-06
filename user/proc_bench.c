@@ -2,9 +2,9 @@
 #include "kernel/fcntl.h"
 #include "user/user.h"
 
-#define SAMPLE_COUNT 10
+#define SAMPLE_COUNT   10
 #define OPS_PER_SAMPLE 20
-#define BAR_WIDTH 40
+#define BAR_WIDTH      40
 
 static uint64 direct_samples[SAMPLE_COUNT];
 static uint64 proc_samples[SAMPLE_COUNT];
@@ -119,8 +119,7 @@ maximum(const uint64 samples[SAMPLE_COUNT])
 static void
 print_fixed(uint64 value)
 {
-  printf("%ld.%d%d", value / 100, (int)((value / 10) % 10),
-         (int)(value % 10));
+  printf("%ld.%d%d", value / 100, (int)((value / 10) % 10), (int)(value % 10));
 }
 
 static void
