@@ -46,3 +46,11 @@ You will need a RISC-V "newlib" tool chain from
 https://github.com/riscv/riscv-gnu-toolchain, and qemu compiled for
 riscv64-softmmu.  Once they are installed, and in your shell
 search path, you can run "make qemu".
+
+PROCFS LATENCY BENCHMARK
+
+Run "make qemu CPUS=3", then execute "proc_bench" at the xv6 shell prompt.
+The benchmark compares the uptime syscall with opening and reading
+"/proc/uptime". It collects 10 samples of 20 operations per method and prints
+CSV samples, mean latency, Min-Max spread, and a terminal bar chart. Latency is
+reported in RISC-V time-counter ticks per operation.

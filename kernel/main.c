@@ -41,6 +41,7 @@ main()
     plicinithart(); // ask PLIC for device interrupts
   }
 
+  w_scounteren(r_scounteren() | 2);
   proc_mark_cpu_online();
   scheduler();
 }
